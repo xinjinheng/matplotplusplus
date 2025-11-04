@@ -254,6 +254,14 @@ if (MATPLOTPP_BUILD_EXPERIMENTAL_OPENGL_BACKEND)
         FetchContent_MakeAvailable(glfw3)
     endif()
 
+    # https://github.com/g-truc/glm
+    find_package(glm QUIET)
+    if (NOT glm_FOUND AND NOT GLM_FOUND)
+        # Use CPM only if not found, to avoid ODR violations
+        FetchContent_Declare(glm GIT_REPOSITORY https://github.com/g-truc/glm.git GIT_TAG 0.9.9.8)
+        FetchContent_MakeAvailable(glm)
+    endif()
+
     add_library(matplot_opengl
             backend/opengl_embed.h
             backend/opengl_embed.cpp
@@ -261,6 +269,7 @@ if (MATPLOTPP_BUILD_EXPERIMENTAL_OPENGL_BACKEND)
             backend/opengl.cpp
             )
     target_link_libraries(matplot_opengl PUBLIC matplot glad::glad glfw ${CMAKE_DL_LIBS})
+    target_include_directories(matplot_opengl PUBLIC ${glm_INCLUDE_DIRS})
 
     list(APPEND TARGETS matplot_opengl)
 endif()

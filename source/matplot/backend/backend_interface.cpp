@@ -163,6 +163,54 @@ namespace matplot::backend {
 
     bool backend_interface::supports_fonts() { return false; }
 
+    void backend_interface::start_real_time_update(std::function<void()> update_function,
+                                                  uint32_t update_interval_ms) {
+        throw std::logic_error(
+            "Real-time update not implemented in this backend");
+    }
+
+    void backend_interface::stop_real_time_update() {
+        throw std::logic_error(
+            "Real-time update not implemented in this backend");
+    }
+
+    void backend_interface::sampling_rate(double sampling_rate_hz) {
+        throw std::logic_error(
+            "Sampling rate control not implemented in this backend");
+    }
+
+    double backend_interface::sampling_rate() const {
+        throw std::logic_error(
+            "Sampling rate query not implemented in this backend");
+    }
+
+    void backend_interface::buffer_size(size_t buffer_size) {
+        throw std::logic_error(
+            "Buffer size control not implemented in this backend");
+    }
+
+    size_t backend_interface::buffer_size() const {
+        throw std::logic_error(
+            "Buffer size query not implemented in this backend");
+    }
+
+    void backend_interface::draw_mesh(const std::vector<double> &x,
+                                     const std::vector<double> &y,
+                                     const std::vector<double> &z,
+                                     const std::vector<unsigned int> &indices,
+                                     const std::array<float, 4> &color) {
+        throw std::logic_error(
+            "3D mesh drawing not implemented in this backend");
+    }
+
+    void backend_interface::draw_surface(const std::vector<double> &x,
+                                        const std::vector<double> &y,
+                                        const std::vector<double> &z,
+                                        const std::array<float, 4> &color) {
+        throw std::logic_error(
+            "3D surface drawing not implemented in this backend");
+    }
+
     unsigned int backend_interface::position_x() { return 680; }
 
     unsigned int backend_interface::position_y() { return 558; }
@@ -192,6 +240,10 @@ namespace matplot::backend {
     bool backend_interface::should_close() {
         // by default, we assume backends simply don't have this feature
         return false;
+    }
+
+    std::string backend_interface::window_title() {
+        return "Matplot++";
     }
 
     void
