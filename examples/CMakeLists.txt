@@ -9,6 +9,7 @@ macro(add_matplot_example TARGET_NAME)
 endmacro()
 
 add_subdirectory(line_plot)
+add_matplot_example(3d_interaction_test 3d_interaction_test.cpp)
 add_subdirectory(data_distribution)
 add_subdirectory(discrete_data)
 add_subdirectory(geography)

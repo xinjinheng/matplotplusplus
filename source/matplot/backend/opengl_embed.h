@@ -31,6 +31,10 @@
 #include <GLFW/glfw3.h>
 
 #include <matplot/backend/backend_interface.h>
+#include <matplot/util/thread_safe_buffer.h>
+#include <functional>
+#include <thread>
+#include <atomic>
 
 namespace matplot::backend {
     class MATPLOT_EXPORTS opengl_embed : public backend_interface {
@@ -62,6 +66,26 @@ namespace matplot::backend {
         bool render_data() override;
         void show(matplot::figure_type *) override;
         bool supports_fonts() override;
+
+        // Real-time data visualization functions
+        void start_real_time_update(std::function<void()> update_function,
+                                    uint32_t update_interval_ms = 16) override;
+        void stop_real_time_update() override;
+        void sampling_rate(double sampling_rate_hz) override;
+        double sampling_rate() const override;
+        void buffer_size(size_t buffer_size) override;
+        size_t buffer_size() const override;
+
+        // 3D rendering functions
+        void draw_mesh(const std::vector<double> &x,
+                     const std::vector<double> &y,
+                     const std::vector<double> &z,
+                     const std::vector<unsigned int> &indices,
+                     const std::array<float, 4> &color = {0.0f, 0.0f, 0.0f, 1.0f}) override;
+        void draw_surface(const std::vector<double> &x,
+                        const std::vector<double> &y,
+                        const std::vector<double> &z,
+                        const std::array<float, 4> &color = {0.0f, 0.0f, 0.0f, 1.0f}) override;
 
       public:
         void draw_background(const std::array<float, 4> &color) override;
@@ -103,9 +127,35 @@ namespace matplot::backend {
 
       private:
         unsigned int draw_2d_single_color_shader_program_;
+        unsigned int draw_3d_single_color_shader_program_;
         int n_vertex_attributes_available_;
         unsigned int height_{default_screen_height};
         unsigned int width_{default_screen_width};
+
+        // Camera variables
+        float camera_position_[3] = {0.0f, 0.0f, 5.0f};
+        float camera_front_[3] = {0.0f, 0.0f, -1.0f};
+        float camera_up_[3] = {0.0f, 1.0f, 0.0f};
+
+        // Mouse variables
+        float last_x_ = default_screen_width / 2.0f;
+        float last_y_ = default_screen_height / 2.0f;
+        bool first_mouse_ = true;
+        float yaw_ = -90.0f;
+        float pitch_ = 0.0f;
+        float fov_ = 45.0f;
+
+        // Mouse and scroll callbacks
+        static void mouse_callback(GLFWwindow* window, double xpos, double ypos);
+        static void scroll_callback(GLFWwindow* window, double xoffset, double yoffset);
+
+        // Real-time data visualization members
+        std::thread real_time_update_thread_;
+        std::atomic<bool> real_time_update_running_{false};
+        std::function<void()> real_time_update_function_;
+        uint32_t real_time_update_interval_ms_{16};
+        double sampling_rate_hz_{1000.0};
+        size_t data_buffer_size_{1000};
     };
 } // namespace matplot::backend
 

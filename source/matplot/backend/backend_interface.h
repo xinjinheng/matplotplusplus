@@ -9,6 +9,9 @@
 #include <memory>
 #include <string>
 #include <vector>
+#include <functional>
+#include <thread>
+#include <atomic>
 
 namespace matplot {
     class figure_type;
@@ -122,19 +125,46 @@ namespace matplot {
             /// \return True if everything is ok
             virtual bool render_data();
 
-            /// \brief Tell the backend to wait for user interaction
-            /// Until then, the backend should block execution if possible
-            /// Figures use this in the show function
-            virtual void show(matplot::figure_type *);
+            /// rief Tell the backend to wait for user interaction
+        /// Until then, the backend should block execution if possible
+        /// Figures use this in the show function
+        virtual void show(matplot::figure_type *);
 
-            /// \brief True if the user requested to close the window
-            /// This function allows the backend to send a signal
-            /// indicating the user has asked to close the window
-            virtual bool should_close();
+        /// rief True if the user requested to close the window
+        /// This function allows the backend to send a signal
+        /// indicating the user has asked to close the window
+        virtual bool should_close();
 
-            /// \brief True if the backend supports fonts
-            /// We can avoid some commands if it doesn't
-            virtual bool supports_fonts();
+        /// rief True if the backend supports fonts
+        /// We can avoid some commands if it doesn't
+        virtual bool supports_fonts();
+
+        /// rief Start a background thread for real-time data visualization
+        /// This function starts a background thread that will call the
+        /// provided update function periodically to update the plot data
+        /// \param update_function Function to call to update the plot data
+        /// \param update_interval_ms Interval in milliseconds between updates
+        virtual void start_real_time_update(std::function<void()> update_function,
+                                            uint32_t update_interval_ms = 16);
+
+        /// rief Stop the background thread for real-time data visualization
+        virtual void stop_real_time_update();
+
+        /// rief Set the sampling rate for real-time data visualization
+        /// \param sampling_rate_hz Sampling rate in Hz
+        virtual void sampling_rate(double sampling_rate_hz);
+
+        /// rief Get the current sampling rate for real-time data visualization
+        /// eturn Sampling rate in Hz
+        virtual double sampling_rate() const;
+
+        /// rief Set the data buffer size for real-time data visualization
+        /// \param buffer_size Number of samples to keep in the buffer
+        virtual void buffer_size(size_t buffer_size);
+
+        /// rief Get the current data buffer size for real-time data visualization
+        /// eturn Buffer size in number of samples
+        virtual size_t buffer_size() const;
 
             /// Public functions you need to override to create a new
             /// backend based on vertices, such as OpenGL, Agg, etc...
@@ -171,16 +201,29 @@ namespace matplot {
                                    const std::vector<double> &y,
                                    const std::vector<double> &z = {});
 
-            /// \brief Draw image matrix on the image
+            /// rief Draw image matrix on the image
             virtual void
             draw_image(const std::vector<std::vector<double>> &x,
                        const std::vector<std::vector<double>> &y,
                        const std::vector<std::vector<double>> &z = {});
 
-            /// \brief Draw rectangle on the image
+            /// rief Draw rectangle on the image
             virtual void draw_triangle(const std::vector<double> &x,
                                        const std::vector<double> &y,
                                        const std::vector<double> &z = {});
+
+            /// rief Draw 3D mesh on the image
+            virtual void draw_mesh(const std::vector<double> &x,
+                                  const std::vector<double> &y,
+                                  const std::vector<double> &z,
+                                  const std::vector<unsigned int> &indices,
+                                  const std::array<float, 4> &color = {0.0f, 0.0f, 0.0f, 1.0f});
+
+            /// rief Draw 3D surface on the image
+            virtual void draw_surface(const std::vector<double> &x,
+                                     const std::vector<double> &y,
+                                     const std::vector<double> &z,
+                                     const std::array<float, 4> &color = {0.0f, 0.0f, 0.0f, 1.0f});
 
             /// We can certainly include more functions here, such as
             /// draw_mesh, draw_rectangle, etc...
