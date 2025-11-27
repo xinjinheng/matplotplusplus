@@ -11,6 +11,7 @@
 #include <matplot/util/geodata.h>
 #include <matplot/util/handle_types.h>
 #include <matplot/util/type_traits.h>
+#include <matplot/util/exception.h>
 
 // Backends
 #include <matplot/backend/backend_interface.h>

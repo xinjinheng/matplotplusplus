@@ -10,6 +10,7 @@
 
 #include <matplot/core/axes_object.h>
 #include <matplot/core/axes_type.h>
+#include <matplot/util/exception.h>
 #include <matplot/core/figure_type.h>
 
 #include <matplot/util/colors.h>
@@ -2368,17 +2369,16 @@ namespace matplot {
         bool previous_quiet_mode_;
     };
 
-    line_handle axes_type::plot(const std::vector<double> &x,
-                                const std::vector<double> &y,
-                                std::string_view line_spec) {
+    line_handle axes_type::plot(const std::vector<double> &x, const std::vector<double> &y, std::string_view line_spec) {
+        check_nullptr(this, "axes_type::plot", "this pointer is null");
         axes_silencer s{this};
         line_handle l = std::make_shared<class line>(this, x, y, line_spec);
         this->emplace_object(l);
         return l;
     }
 
-    line_handle axes_type::plot(const std::vector<double> &y,
-                                std::string_view line_spec) {
+    line_handle axes_type::plot(const std::vector<double> &y, std::string_view line_spec) {
+        check_nullptr(this, "axes_type::plot", "this pointer is null");
         axes_silencer s{this};
         line_handle l = std::make_shared<class line>(this, y, line_spec);
         this->emplace_object(l);
@@ -2386,9 +2386,8 @@ namespace matplot {
     }
 
     std::vector<line_handle>
-    axes_type::plot(const std::vector<double> &x,
-                    const std::vector<std::vector<double>> &Y,
-                    std::string_view line_spec) {
+    axes_type::plot(const std::vector<double> &x, const std::vector<std::vector<double>> &Y, std::string_view line_spec) {
+        check_nullptr(this, "axes_type::plot", "this pointer is null");
         axes_silencer s{this};
         std::vector<line_handle> hs;
         bool previous_replace_status = this->next_plot_replace();
@@ -2401,8 +2400,8 @@ namespace matplot {
     }
 
     std::vector<line_handle>
-    axes_type::plot(const std::vector<std::vector<double>> &Y,
-                    std::string_view line_spec) {
+    axes_type::plot(const std::vector<std::vector<double>> &Y, std::string_view line_spec) {
+        check_nullptr(this, "axes_type::plot", "this pointer is null");
         axes_silencer s{this};
         std::vector<line_handle> hs;
         bool previous_replace_status = this->next_plot_replace();

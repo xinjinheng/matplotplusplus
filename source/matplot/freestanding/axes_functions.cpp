@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <matplot/core/figure_registry.h>
 #include <matplot/freestanding/axes_functions.h>
+#include <matplot/util/exception.h>
 
 namespace matplot {
     /// \brief Create a new axes in the current figure
@@ -15,6 +16,7 @@ namespace matplot {
 
     /// \brief Create new axes in a figure
     axes_handle axes(figure_handle parent, bool replace_if_overlap) {
+        check_nullptr(parent, "figure_handle", "axes(figure_handle, bool)");
         axes_handle h = std::make_shared<class axes_type>(parent);
         return axes(h, parent, replace_if_overlap);
     }
@@ -22,11 +24,14 @@ namespace matplot {
     /// \brief Emplace axes in the figure
     axes_handle axes(axes_handle h, figure_handle parent,
                      bool replace_if_overlap) {
+        check_nullptr(h, "axes_handle", "axes(axes_handle, figure_handle, bool)");
+        check_nullptr(parent, "figure_handle", "axes(axes_handle, figure_handle, bool)");
         return parent->add_axes(h, replace_if_overlap, replace_if_overlap);
     }
 
     /// \brief Set the current axes as current axes in its figure
     axes_handle axes(axes_handle h) {
+        check_nullptr(h, "axes_handle", "axes(axes_handle)");
         // set axes' parent figure as current figure
         auto cf = h->parent();
         if (cf != nullptr) {
@@ -38,63 +43,101 @@ namespace matplot {
     /// \brief Create axes in the position in the current figure
     axes_handle axes(std::array<float, 4> position) {
         auto parent = gcf();
+        check_nullptr(parent, "figure_handle", "axes(std::array<float, 4>)");
         return parent->add_axes(position);
     }
 
     axes_handle subplot(size_t rows, size_t cols, size_t plot_id,
                         bool replace_if_same_position) {
-        return subplot(gcf(), rows, cols, plot_id, replace_if_same_position);
+        auto f = gcf();
+        check_nullptr(f, "figure_handle", "subplot(size_t, size_t, size_t, bool)");
+        return f->add_subplot(rows, cols, plot_id, replace_if_same_position);
     }
 
     axes_handle subplot(figure_handle f, size_t rows, size_t cols,
                         size_t plot_id, bool replace_if_same_position) {
+        check_nullptr(f, "figure_handle", "subplot(figure_handle, size_t, size_t, size_t, bool)");
         return f->add_subplot(rows, cols, plot_id, replace_if_same_position);
     }
 
     axes_handle subplot(size_t rows, size_t cols, size_t plot_id,
                         axes_handle ax) {
-        return gcf()->add_subplot(rows, cols, plot_id, ax);
+        auto f = gcf();
+        check_nullptr(f, "figure_handle", "subplot(size_t, size_t, size_t, axes_handle)");
+        check_nullptr(ax, "axes_handle", "subplot(size_t, size_t, size_t, axes_handle)");
+        return f->add_subplot(rows, cols, plot_id, ax);
     }
 
     axes_handle subplot(size_t rows, size_t cols,
                         std::initializer_list<size_t> P,
                         bool replace_if_same_position) {
-        return gcf()->add_subplot(rows, cols, P, replace_if_same_position);
+        auto f = gcf();
+        check_nullptr(f, "figure_handle", "subplot(size_t, size_t, std::initializer_list<size_t>, bool)");
+        return f->add_subplot(rows, cols, P, replace_if_same_position);
     }
 
     axes_handle subplot(figure_handle parent, std::array<float, 4> position,
                         bool replace_if_same_position) {
+        check_nullptr(parent, "figure_handle", "subplot(figure_handle, std::array<float, 4>, bool)");
         return parent->add_subplot(position, replace_if_same_position);
     }
 
     axes_handle subplot(std::array<float, 4> position,
                         bool replace_if_same_position) {
-        return gcf()->add_subplot(position, replace_if_same_position);
+        auto f = gcf();
+        check_nullptr(f, "figure_handle", "subplot(std::array<float, 4>, bool)");
+        return f->add_subplot(position, replace_if_same_position);
     }
 
     axes_handle subplot(axes_handle h) { return axes(h); }
 
-    void tiledlayout() { gcf()->tiledlayout(); }
-
-    void tiledlayout(size_t rows, size_t cols) {
-        gcf()->tiledlayout(rows, cols);
+    void tiledlayout() { 
+        auto f = gcf();
+        check_nullptr(f, "figure_handle", "tiledlayout()");
+        f->tiledlayout(); 
     }
 
-    void tiledlayout(size_t rows) { gcf()->tiledlayout(rows, 1); }
+    void tiledlayout(size_t rows, size_t cols) {
+        auto f = gcf();
+        check_nullptr(f, "figure_handle", "tiledlayout(size_t, size_t)");
+        f->tiledlayout(rows, cols);
+    }
 
-    axes_handle nexttile() { return gcf()->nexttile(); }
+    void tiledlayout(size_t rows) { 
+        auto f = gcf();
+        check_nullptr(f, "figure_handle", "tiledlayout(size_t)");
+        f->tiledlayout(rows, 1); 
+    }
 
-    axes_handle nexttile(size_t index) { return gcf()->nexttile(index); }
+    axes_handle nexttile() { 
+        auto f = gcf();
+        check_nullptr(f, "figure_handle", "nexttile()");
+        return f->nexttile(); 
+    }
+
+    axes_handle nexttile(size_t index) { 
+        auto f = gcf();
+        check_nullptr(f, "figure_handle", "nexttile(size_t)");
+        return f->nexttile(index); 
+    }
 
     /// \brief Get the current axes
-    axes_handle gca() { return gcf()->current_axes(); }
+    axes_handle gca() { 
+        auto f = gcf();
+        check_nullptr(f, "figure_handle", "gca()");
+        return f->current_axes(); 
+    }
 
-    void cla(axes_handle ax) { ax->clear(); }
+    void cla(axes_handle ax) { 
+        check_nullptr(ax, "axes_handle", "cla(axes_handle)");
+        ax->clear(); 
+    }
 
     void cla() { cla(gca()); }
 
     legend_handle legend(axes_handle ax,
                          const std::vector<std::string> &names) {
+        check_nullptr(ax, "axes_handle", "legend(axes_handle, const std::vector<std::string> &)");
         ax->legend(names);
         return ax->legend();
     }
