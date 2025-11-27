@@ -6,6 +6,7 @@
 #define MATPLOTPLUSPLUS_AXES_TYPE_H
 
 #include <matplot/detail/config.h>
+#include <matplot/util/exception_handler.h>
 
 #include <matplot/util/colors.h>
 #include <matplot/util/handle_types.h>

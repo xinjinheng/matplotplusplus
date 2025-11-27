@@ -6,6 +6,7 @@
 #define MATPLOTPLUSPLUS_PLOT_H
 
 #include <matplot/util/concepts.h>
+#include <matplot/util/exception_handler.h>
 #include <matplot/util/handle_types.h>
 
 #include <matplot/core/axes_type.h>
@@ -44,12 +45,16 @@ namespace matplot {
     inline line_handle plot(const std::vector<double> &x,
                             const std::vector<double> &y,
                             std::string_view line_spec = "") {
-        return gca()->plot(x, y, line_spec);
+        auto ax = gca();
+        MATPLOT_CHECK_NULLPTR(ax, "axes_handle", "Failed to get current axes");
+        return ax->plot(x, y, line_spec);
     }
 
     inline line_handle plot(const std::vector<double> &y,
                             std::string_view line_spec = "") {
-        return gca()->plot(y, line_spec);
+        auto ax = gca();
+        MATPLOT_CHECK_NULLPTR(ax, "axes_handle", "Failed to get current axes");
+        return ax->plot(y, line_spec);
     }
 
     template <class... Args>
@@ -73,11 +78,13 @@ namespace matplot {
     inline line_handle plot(axes_handle ax, const std::vector<double> &x,
                             const std::vector<double> &y,
                             std::string_view line_spec = "") {
+        MATPLOT_CHECK_NULLPTR(ax, "axes_handle", "Axes handle is null in plot");
         return ax->plot(x, y, line_spec);
     }
 
     inline line_handle plot(axes_handle ax, const std::vector<double> &y,
                             std::string_view line_spec = "") {
+        MATPLOT_CHECK_NULLPTR(ax, "axes_handle", "Axes handle is null in plot");
         return ax->plot(y, line_spec);
     }
 
