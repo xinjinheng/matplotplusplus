@@ -39,9 +39,15 @@
 
 namespace matplot {
 
-    void axes_type::draw() { parent_->draw(); }
+    void axes_type::draw() {
+        MATPLOT_CHECK_NULLPTR(parent_, "figure_type", "Parent figure is null in axes_type::draw");
+        parent_->draw();
+    }
 
-    void axes_type::touch() { parent_->touch(); }
+    void axes_type::touch() {
+        MATPLOT_CHECK_NULLPTR(parent_, "figure_type", "Parent figure is null in axes_type::touch");
+        parent_->touch();
+    }
 
     void axes_type::emplace_object(axes_object_handle obj) {
         if (next_plot_replace_) {
@@ -53,6 +59,8 @@ namespace matplot {
     }
 
     void axes_type::run_title_command() {
+        MATPLOT_CHECK_NULLPTR(parent_, "figure_type", "Parent figure is null in axes_type::run_title_command");
+        MATPLOT_CHECK_NULLPTR(parent_->backend_, "backend_interface", "Backend is null in axes_type::run_title_command");
         include_comment("Axes title");
         if (title_visible_ && !title_.empty()) {
             std::string cmd;
@@ -92,6 +100,7 @@ namespace matplot {
     void axes_type::run_colormap_command() {
         bool any_obj_needs_colormap = false;
         for (const auto &child : children_) {
+            MATPLOT_CHECK_NULLPTR(child, "axes_object", "Axes object is null in axes_type::run_colormap_command");
             if (child->requires_colormap()) {
                 any_obj_needs_colormap = true;
                 break;
@@ -2368,27 +2377,52 @@ namespace matplot {
         bool previous_quiet_mode_;
     };
 
-    line_handle axes_type::plot(const std::vector<double> &x,
-                                const std::vector<double> &y,
-                                std::string_view line_spec) {
+    line_handle axes_type::plot(const std::vector<double> &x, const std::vector<double> &y, std::string_view line_spec) {
+        // 检查数据是否为空
+        if (x.empty() && y.empty()) {
+            throw nullptr_exception("plot", "No data provided for plot");
+        }
+        
+        // 检查数据一致性
+        if (!x.empty() && !y.empty() && x.size() != y.size()) {
+            throw matplot_exception("plot", "x and y data must have the same size");
+        }
+        
         axes_silencer s{this};
         line_handle l = std::make_shared<class line>(this, x, y, line_spec);
+        MATPLOT_CHECK_NULLPTR(l, "line", "Failed to create line object");
         this->emplace_object(l);
         return l;
     }
 
-    line_handle axes_type::plot(const std::vector<double> &y,
-                                std::string_view line_spec) {
+    line_handle axes_type::plot(const std::vector<double> &y, std::string_view line_spec) {
+        // 检查数据是否为空
+        if (y.empty()) {
+            throw nullptr_exception("plot", "No data provided for plot");
+        }
+        
         axes_silencer s{this};
         line_handle l = std::make_shared<class line>(this, y, line_spec);
+        MATPLOT_CHECK_NULLPTR(l, "line", "Failed to create line object");
         this->emplace_object(l);
         return l;
     }
 
-    std::vector<line_handle>
-    axes_type::plot(const std::vector<double> &x,
-                    const std::vector<std::vector<double>> &Y,
-                    std::string_view line_spec) {
+    std::vector<line_handle> axes_type::plot(const std::vector<double> &x, const std::vector<std::vector<double>> &Y, std::string_view line_spec) {
+        // 检查数据是否为空
+        if (x.empty() && Y.empty()) {
+            throw nullptr_exception("plot", "No data provided for plot");
+        }
+        
+        // 检查数据一致性
+        if (!x.empty()) {
+            for (const auto &y : Y) {
+                if (!y.empty() && x.size() != y.size()) {
+                    throw matplot_exception("plot", "x and y data must have the same size");
+                }
+            }
+        }
+        
         axes_silencer s{this};
         std::vector<line_handle> hs;
         bool previous_replace_status = this->next_plot_replace();
@@ -2400,9 +2434,12 @@ namespace matplot {
         return hs;
     }
 
-    std::vector<line_handle>
-    axes_type::plot(const std::vector<std::vector<double>> &Y,
-                    std::string_view line_spec) {
+    std::vector<line_handle> axes_type::plot(const std::vector<std::vector<double>> &Y, std::string_view line_spec) {
+        // 检查数据是否为空
+        if (Y.empty()) {
+            throw nullptr_exception("plot", "No data provided for plot");
+        }
+        
         axes_silencer s{this};
         std::vector<line_handle> hs;
         bool previous_replace_status = this->next_plot_replace();

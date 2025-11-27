@@ -48,4 +48,7 @@
 #include <matplot/freestanding/histcounts.h>
 #include <matplot/freestanding/plot.h>
 
+// Exception handling
+#include <matplot/util/exception_handler.h>
+
 #endif // MATPLOTPLUSPLUS_MATPLOT_H

@@ -6,6 +6,7 @@
 #define MATPLOTPLUSPLUS_AXES_FUNCTIONS_H
 
 #include <matplot/detail/config.h>
+#include <matplot/util/exception_handler.h>
 #include <matplot/core/axes_type.h>
 
 namespace matplot {

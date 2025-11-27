@@ -87,7 +87,13 @@ namespace matplot {
     axes_handle nexttile(size_t index) { return gcf()->nexttile(index); }
 
     /// \brief Get the current axes
-    axes_handle gca() { return gcf()->current_axes(); }
+    axes_handle gca() {
+        figure_handle fig = gcf();
+        MATPLOT_CHECK_NULLPTR(fig, "gca()", "figure_handle");
+        axes_handle ax = fig->current_axes();
+        MATPLOT_CHECK_NULLPTR(ax, "gca()", "axes_handle");
+        return ax;
+    }
 
     void cla(axes_handle ax) { ax->clear(); }
 

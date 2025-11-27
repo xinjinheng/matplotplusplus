@@ -7,6 +7,7 @@
 #include <matplot/backend/backend_registry.h>
 #include <matplot/backend/gnuplot.h>
 #include <matplot/util/colors.h>
+#include <matplot/util/exception_handler.h>
 #include <matplot/util/handle_types.h>
 #include <matplot/util/popen.h>
 #include <matplot/detail/config.h>

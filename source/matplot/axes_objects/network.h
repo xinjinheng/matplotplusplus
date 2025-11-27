@@ -6,6 +6,7 @@
 #define MATPLOTPLUSPLUS_NETWORK_H
 
 #include <matplot/detail/config.h>
+#include <matplot/util/exception_handler.h>
 #include <matplot/core/figure_type.h>
 #include <matplot/util/concepts.h>
 #include <matplot/util/handle_types.h>

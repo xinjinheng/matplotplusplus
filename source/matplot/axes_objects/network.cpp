@@ -33,6 +33,11 @@ namespace matplot {
         maybe_update_line_spec();
         maybe_update_graph_layout();
 
+        // 检查数据是否为空
+        if (edges_.empty() && x_data_.empty()) {
+            throw nullptr_exception("network", "No data provided for network plot");
+        }
+
         std::string res;
         bool first = true;
         for (const auto &style : styles_to_plot()) {
@@ -110,6 +115,33 @@ namespace matplot {
         ss << std::fixed;
         bool plot_z_data = z_data_.size() == x_data_.size();
         bool line_width_is_variable = !line_widths_.empty() && z_data_.empty();
+        
+        // 检查数据是否为空
+        if (edges_.empty() && x_data_.empty()) {
+            throw nullptr_exception("network", "No data provided for network plot");
+        }
+        
+        // 检查数据一致性
+        if (!x_data_.empty() && !y_data_.empty() && x_data_.size() != y_data_.size()) {
+            throw matplot_exception("network", "x_data and y_data must have the same size");
+        }
+        
+        if (plot_z_data && x_data_.size() != z_data_.size()) {
+            throw matplot_exception("network", "x_data and z_data must have the same size");
+        }
+        
+        if (!line_widths_.empty() && line_widths_.size() != edges_.size()) {
+            throw matplot_exception("network", "line_widths and edges must have the same size");
+        }
+        
+        if (!marker_sizes_.empty() && marker_sizes_.size() != x_data_.size()) {
+            throw matplot_exception("network", "marker_sizes and x_data must have the same size");
+        }
+        
+        if (!marker_colors_.empty() && marker_colors_.size() != x_data_.size()) {
+            throw matplot_exception("network", "marker_colors and x_data must have the same size");
+        }
+        
         // plot edges
         if (!directed_) {
             // when not directed, each edge is a line

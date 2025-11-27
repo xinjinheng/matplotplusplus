@@ -33,10 +33,12 @@ namespace matplot {
 #endif
 
     void figure_type::include_comment(const std::string &text) {
+        MATPLOT_CHECK_NULLPTR(backend_, "backend_interface", "Backend is null in include_comment");
         backend_->include_comment(text);
     }
 
     void figure_type::run_command(const std::string &command) {
+        MATPLOT_CHECK_NULLPTR(backend_, "backend_interface", "Backend is null in run_command");
         backend_->run_command(command);
     }
 
@@ -44,9 +46,7 @@ namespace matplot {
         // if there's no backend, then we use the default
         if (backend_ == nullptr) {
             backend_ = create_default_backend();
-            if (backend_ == nullptr) {
-                return;
-            }
+            MATPLOT_CHECK_NULLPTR(backend_, "backend_interface", "Failed to create default backend");
         }
 
         // we cannot call draw if we are already drawing
@@ -131,7 +131,10 @@ namespace matplot {
         }
     }
 
-    void figure_type::show() { backend_->show(this); }
+    void figure_type::show() {
+        MATPLOT_CHECK_NULLPTR(backend_, "backend_interface", "Backend is null in show");
+        backend_->show(this);
+    }
 
     void figure_type::touch() {
         if (!quiet_mode_) {
@@ -140,13 +143,13 @@ namespace matplot {
     }
 
     void figure_type::flush_commands() {
-        // render data
+        MATPLOT_CHECK_NULLPTR(backend_, "backend_interface", "Backend is null in flush_commands");
         backend_->render_data();
     }
 
-    bool figure_type::save(const std::string &filename,
-                           const std::string &format) {
+    bool figure_type::save(const std::string &filename, const std::string &format) {
         try {
+            MATPLOT_CHECK_NULLPTR(backend_, "backend_interface", "Backend is null in save");
             auto poutput = backend_->output();
             auto pformat = backend_->output_format();
             if (backend_->output(filename, format)) {
@@ -154,6 +157,9 @@ namespace matplot {
             }
             backend_->output(poutput, pformat);
             return true;
+        } catch (const matplot_exception& e) {
+            // Already handled by MATPLOT_CHECK_NULLPTR
+            return false;
         } catch (...) {
             return false;
         }
@@ -161,6 +167,7 @@ namespace matplot {
 
     bool figure_type::save(const std::string &filename) {
         try {
+            MATPLOT_CHECK_NULLPTR(backend_, "backend_interface", "Backend is null in save");
             auto pout = backend_->output();
             auto pformat = backend_->output_format();
             if (backend_->output(filename)) {
@@ -168,6 +175,9 @@ namespace matplot {
             }
             backend_->output(pout, pformat);
             return true;
+        } catch (const matplot_exception& e) {
+            // Already handled by MATPLOT_CHECK_NULLPTR
+            return false;
         } catch (...) {
             return false;
         }

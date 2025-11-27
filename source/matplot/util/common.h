@@ -12,6 +12,7 @@
 #include <functional>
 #include <map>
 #include <matplot/util/concepts.h>
+#include <matplot/util/exception_handler.h>
 #include <numeric>
 #include <sstream>
 #include <string>
